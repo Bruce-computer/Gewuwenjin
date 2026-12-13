@@ -1,6 +1,5 @@
 ﻿<div align="center">
 
-<strong>简体中文</strong> | <a href="README_EN.md">English</a>
 
 <br/>
 <br/>
@@ -16,12 +15,7 @@
 
 <br/>
 
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Gewuwenjin-RAG_大学生一站式工作台-4A90D9?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iOSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI0IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvc3ZnPg==&logoColor=white&labelColor=2a6cb6"/>
-    <img src="https://img.shields.io/badge/Argus-RAG_知识库平台-4A90D9?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iOSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI0IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvc3ZnPg==&logoColor=white&labelColor=2a6cb6" alt="Argus"/>
-  </picture>
-</h1>
+
 
 <p align="center">
   <strong>融合 RAG 与 AI Agent 技术的大学生一站式工作台</strong>
@@ -44,7 +38,7 @@
 
 ## 当前模型分工与专业实践
 
-对话、知识库回答、Agent、工作台、面试和图片识别统一使用 DeepSeek `deepseek-flash`。**文本向量化仍是智谱 `embedding-2`（1024 维）**，已有 pgvector 数据不重建；运行环境需要分别注入 `DEEPSEEK_API_KEY` 与原 `ZHIPUAI_API_KEY`。
+对话、知识库回答、Agent、工作台、面试和图片识别统一使用 DeepSeek `deepseek-flash和deepseek-V4Pro`。**文本向量化仍是智谱 `embedding-2`（1024 维）**，已有 pgvector 数据不重建；运行环境需要分别注入 `DEEPSEEK_API_KEY` 与原 `ZHIPUAI_API_KEY`。
 
 专业实践采用“需求与上传 → 独立模拟实验台”两页流程，保留七套确定性实验与公式兜底。配置、接口、安全边界、实测与回退见 [本轮交接记录](docs/deepseek-migration-practice-handoff.md)。
 

@@ -46,3 +46,7 @@ Thumbs.db
 
 # --- Logs ---
 *.log
+
+# --- Local resume/temp extraction files ---
+_resume_*
+_docx_extract/
