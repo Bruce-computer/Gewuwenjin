@@ -21,10 +21,21 @@
   <strong>融合 RAG 与 AI Agent 技术的大学生一站式工作台</strong>
 </p>
 
+<p align="center">
+  <a href="https://gewuwenjin-6ymqxlsdfpp.qoder.website/">
+    <img src="https://img.shields.io/badge/Live_Demo-Click_to_Try-4A90D9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live Demo"/>
+  </a>
+</p>
+
+<p align="center">
+  <sub>前端 Vue 3 SPA + 生产后端（Docker 部署于 Linux 云服务器），登录、上传、AI 对话可直接体验。</sub>
+</p>
+
 
 <p align="center">
   <a href="#-核心亮点">核心亮点</a> ·
   <a href="#-系统架构">系统架构</a> ·
+  <a href="#-部署架构">部署架构</a> ·
   <a href="#-功能模块">功能模块</a> ·
   <a href="#-技术栈">技术栈</a> ·
   <a href="#-快速开始">快速开始</a> ·
@@ -38,9 +49,9 @@
 
 ## 当前模型分工与专业实践
 
-对话、知识库回答、Agent、工作台、面试和图片识别统一使用 DeepSeek `deepseek-flash和deepseek-V4Pro`。**文本向量化仍是智谱 `embedding-2`（1024 维）**，已有 pgvector 数据不重建；运行环境需要分别注入 `DEEPSEEK_API_KEY` 与原 `ZHIPUAI_API_KEY`。
+对话、知识库回答、Agent、工作台、面试和图片识别统一使用 DeepSeek `deepseek-flash` 与 `deepseek-V4Pro`。**文本向量化仍是智谱 `embedding-2`（1024 维）**，已有 pgvector 数据不重建；运行环境需要分别注入 `DEEPSEEK_API_KEY` 与原 `ZHIPUAI_API_KEY`。
 
-专业实践采用“需求与上传 → 独立模拟实验台”两页流程，保留七套确定性实验与公式兜底。配置、接口、安全边界、实测与回退见 [本轮交接记录](docs/deepseek-migration-practice-handoff.md)。
+专业实践采用“需求与上传 → 独立模拟实验台”两页流程，保留七套确定性实验与公式兜底。
 
 ## ✨ 为什么选择 Gewuwenjin？
 
@@ -163,6 +174,50 @@ graph TB
 
 <br/>
 
+## 🐳 部署架构
+
+生产环境采用**双服务器拆分 + Docker Compose 编排**：两台 3.3G 级别的 Linux 服务器按“数据密集型服务”与“应用/推理服务”分离，各自持有一份 Compose 文件与环境变量模板，职责边界清晰、可独立重启与扩容。完整步骤见 [deploy/README.md](Argus-backend/deploy/README.md)。
+
+```mermaid
+graph LR
+    U[浏览器] -->|HTTPS / 80| N[Nginx<br/>静态站点 + /api 反向代理<br/>TLS · SPA 回退 · SSE 关缓冲]
+    N -->|proxy_pass 127.0.0.1:10001| B[Spring Boot<br/>jar + systemd 托管]
+    B -->|内网 5432| PG[(PostgreSQL 16<br/>pgvector)]
+    B -->|内网 9200| ES[(Elasticsearch 8.15<br/>自建镜像 + IK 分词)]
+    B -->|内网 9000| M[(MinIO<br/>对象存储)]
+    B -.->|可选 profile| O[Ollama<br/>本地向量化]
+```
+
+### 服务器分工与资源预算
+
+| 服务器 | 服务 | 镜像 / 形态 | 内存限额 | 说明 |
+|--------|------|-------------|----------|------|
+| A（数据层） | PostgreSQL | `pgvector/pgvector:pg16` | 320m | `shared_buffers=64MB`、`max_connections=40`，贴合小内存机器 |
+| A | Elasticsearch | 自建 Dockerfile（官方 8.15.3 + IK 中文分词） | 420m | `single-node`、`ES_JAVA_OPTS=-Xms192m -Xmx256m`，`profiles: ["es"]` 按需启停 |
+| A | MinIO | `minio/minio` | 192m | 命名卷持久化，`composeObject` 合并分片 |
+| A（可选） | Elasticvue | `cars10/elasticvue` | 96m | `profiles: ["es-tools"]`，仅排障时开启 |
+| B（应用层） | Backend | `eclipse-temurin:21-jre` 运行 jar | 600m | `-Xmx384m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC` |
+| B（应用层） | Frontend | `node:22-alpine` + Vite | — | 开发态预览；生产由 Nginx 托管 `dist` 静态产物 |
+| B（可选） | Ollama | `ollama/ollama` | 768m | `profiles: ["local-model"]`，配套 init 容器拉取 `bge-small-zh` |
+
+### 关键工程实践
+
+- **健康检查闭环**：三个数据服务与后端均配置 `healthcheck`（`pg_isready`、ES `_cluster/health`、MinIO `/minio/health/live`、后端 `/actuator/health`），容器探针直接反映真实可用性。
+- **按 profile 控制成本**：Elasticsearch、Elasticvue、Ollama 均为可选 profile，默认不启动，避免 3.3G 机器被重组件拖垮。
+- **自定义镜像**：Elasticsearch 通过 `images/elasticsearch/Dockerfile` 安装 IK 分词插件，由 Compose 的 `build` 段自动构建，无需手工操作。
+- **进程托管与配置注入**：后端以 `deploy/start-backend.sh` 读取受控 env 文件后 `exec java -jar` 启动，由 systemd 托管，退出即重启。
+- **Nginx 面向 SSE 的调优**：`/api/` 反代保持前缀并关闭 `proxy_buffering`、`proxy_cache`、`gzip`，`proxy_read_timeout 180s` 覆盖长连接；`client_max_body_size 60m` 支撑大文件上传；`try_files $uri $uri/ /index.html` 兼容 Vue Router history 模式。
+- **环境变量模板化**：`deploy/env/*.env.example` 与 `application-prod.env.example` 分离敏感配置，仓库不含真实凭据。
+
+一键启动数据层：
+
+```bash
+cd Argus-backend/deploy
+docker compose --env-file .env.server-a -f server-a.compose.yml up -d --build
+```
+
+<br/>
+
 ## 📦 功能模块
 
 ### 🔐 用户认证与群组协作
@@ -212,7 +267,7 @@ graph TB
 | 对象存储 | **MinIO** | latest | S3 兼容，`composeObject` 合并分片 |
 | AI Chat | **Spring AI Alibaba** | 1.1.2.0 | DashScope 原生集成（通义千问） |
 | AI Agent | **Spring AI Alibaba Agent** | 1.1.2.0 | ReactAgent 图执行引擎 |
-| AI Embedding | **Spring AI** | 1.1.2 | OpenAI 兼容模式，512 维向量 |
+| AI Embedding | **Spring AI** | 1.1.2 | OpenAI 兼容模式，1024 维向量 |
 | 认证 | **JJWT** | 0.12.6 | HMAC-SHA256 JWT 签发与解析 |
 | 密码加密 | **Spring Security Crypto** | — | BCrypt 自适应哈希 |
 | 文档解析 | **Apache PDFBox / POI** | 2.0.31 / 5.2.5 | PDF + DOCX 文本提取 |
@@ -236,7 +291,7 @@ graph TB
 
 | 组件 | 用途 |
 |------|------|
-| **PostgreSQL + pgvector** | 关系型主存储 + HNSW 向量索引（512 维，COSINE_DISTANCE） |
+| **PostgreSQL + pgvector** | 关系型主存储 + HNSW 向量索引（1024 维，COSINE_DISTANCE） |
 | **Elasticsearch 8.x** | IK 中文分词 + BM25 关键词检索 + 两阶段 bool/rescore 打分 |
 | **MinIO** | S3 兼容对象存储，分片合并（composeObject），条件装配 |
 | **DashScope** | Deepseek Chat 模型 + GLMtext-embedding-v3 Embedding 模型 |
