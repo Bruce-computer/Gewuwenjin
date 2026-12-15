@@ -22,13 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://gewuwenjin-6ymqxlsdfpp.qoder.website/">
-    <img src="https://img.shields.io/badge/Live_Demo-Click_to_Try-4A90D9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live Demo"/>
-  </a>
-</p>
-
-<p align="center">
-  <sub>前端 Vue 3 SPA + 生产后端（Docker 部署于 Linux 云服务器），登录、上传、AI 对话可直接体验。</sub>
+  <sub>前端 Vue 3 SPA + 生产后端（Docker 部署于 Linux 云服务器）。</sub>
 </p>
 
 
@@ -57,7 +51,7 @@
 
 > **Gewuwenjin**（格物问津）—— “格物”出自《大学》“致知在格物”，“问津”出自《论语》“使子路问津”。我们以此命名，寓意平台如方塘开鉴，借此全面洞察你的私有知识资产，**让每一次提问都有据可查**。
 
-**Gewuwenjin** 不是另一个"套壳 ChatGPT"。它是一个从底层构建的 **RAG（检索增强生成）知识库平台**，将企业私有文档与大语言模型深度融合，解决 LLM 在垂直领域应用中的三大核心痛点：
+**Gewuwenjin** 不是另一个"套壳 ChatGPT"。它是一个从底层构建的 **RAG（检索增强生成）知识库平台**，将个人私有文档与大语言模型深度融合，解决 LLM 在垂直领域应用中的三大核心痛点：
 
 | 痛点 | Gewuwenjin 的解决方案 |
 |------|-----------------|
@@ -117,7 +111,7 @@
 </td>
 <td width="50%">
 
-### 🛡️ 企业级安全体系
+### 🛡️ 安全与权限体系
 
 - **三级角色权限**：Admin / Group Owner / Member，最小权限原则
 - **JWT 双令牌**：Access Token（15min）+ Refresh Token（httpOnly Cookie + 数据库 Rotation）
