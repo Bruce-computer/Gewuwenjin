@@ -22,7 +22,13 @@
 </p>
 
 <p align="center">
-  <sub>前端 Vue 3 SPA + 生产后端（Docker 部署于 Linux 云服务器）。</sub>
+  <a href="https://gewuwenjin-6ymqxlsdfpp.qoder.website/">
+    <img src="https://img.shields.io/badge/Live_Demo-Click_to_Try-4A90D9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live Demo"/>
+  </a>
+</p>
+
+<p align="center">
+  <sub>前端 Vue 3 SPA + 生产后端（Docker 部署于 Linux 云服务器），登录、上传、AI 对话可直接体验。</sub>
 </p>
 
 
